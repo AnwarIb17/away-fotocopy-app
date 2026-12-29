@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+backups/
+shots/
+tools/
+.DS_Store
