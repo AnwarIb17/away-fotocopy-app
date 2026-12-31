@@ -3,4 +3,5 @@ node_modules/
 backups/
 shots/
 tools/
+.dev.vars
 .DS_Store
