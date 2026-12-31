@@ -1,0 +1,32 @@
+{
+  "name": "Away Fotocopy — Demo Toko ATK & Fotocopy",
+  "short_name": "Away Fotocopy",
+  "description": "Demo aplikasi toko ATK & fotocopy: kasir, stok, barcode, kategori, pelanggan, utang, laporan, dan alur kas. Data tersimpan di browser.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "public/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "public/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "public/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
