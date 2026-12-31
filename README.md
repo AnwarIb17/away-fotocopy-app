@@ -1,16 +1,66 @@
 # Away Fotocopy
 
-Aplikasi web toko ATK & fotocopy dengan gaya bersih. Fiturnya: kasir, stok, barcode, kategori, harga grosir/eceran, kas (alur kas), transaksi, laporan, pelanggan dan utang, ekspor CSV, cadangan, mode offline (PWA), login admin, mode tamu baca-saja, serta data barang dan jasa.
+Aplikasi toko ATK & fotocopy untuk **Away Fotocopy**. Tampilannya bersih, berbahasa Indonesia, dan bisa dipasang seperti aplikasi di layar utama HP. Data toko disimpan di Cloudflare D1, dan aplikasi tetap bisa dibuka saat internet putus.
 
-Aplikasi berjalan di Cloudflare Workers. File tampilan (HTML/CSS/JS) adalah file statis, dan data toko disimpan sebagai satu dokumen JSON di Cloudflare D1 (tabel `app_state`).
+## Fitur utama
+
+- **Dashboard** — ringkasan toko hari ini.
+- **Kasir** — catat penjualan, hitung kembalian, dan cetak struk.
+- **Transaksi** — cari dan saring riwayat penjualan, lihat detail transaksi.
+- **Barang dan jasa** — stok, harga grosir/eceran, barcode, foto/logo, dan item jasa (misalnya fotocopy).
+- **Stok** — barang masuk, barang keluar, riwayat stok, dan stok opname.
+- **Kategori** — kelola kategori barang.
+- **Alur Kas** — catat uang masuk dan uang keluar.
+- **Laporan** — laba kotor serta barang dan jasa terlaris.
+- **Pelanggan dan utang** — catatan pelanggan dan utang.
+- **Cadangan** — ekspor data (CSV) dan cadangan penuh, serta pulihkan dari cadangan.
+- **Mode offline (PWA)** — service worker menyimpan tampilan di perangkat; data tetap diambil dari server.
+- **Login** — admin (bisa mengubah data) dan mode tamu (baca-saja).
+
+## Alamat aplikasi
+
+- **Produksi:** https://away-fotocopy-w3si1e.freebuff.site
+- **Preview (untuk coba/demo):** https://away-fotocopy-w3si1e-preview.freebuff.site — masih aktif saat README ini ditulis (31 Desember 2026). Preview memakai database D1 terpisah dari produksi, jadi data di preview tidak memengaruhi data produksi.
+
+## Cara coba
+
+**Tanpa login:** buka alamat aplikasi. Halaman login tampil lebih dulu; data toko baru terlihat setelah masuk.
+
+**Masuk sebagai tamu (baca-saja):** gunakan akun tamu publik di bagian [Akun tamu](#akun-tamu). Semua menu bisa dilihat, tetapi perubahan data ditolak.
+
+**Masuk sebagai admin:**
+
+1. Buka alamat aplikasi, lalu isi username `admin` dan password admin yang Anda tentukan sendiri.
+2. Password admin tidak ada di kode. Di Cloudflare, password dicocokkan dengan nilai hash di secret `ADMIN_HASH` (lihat [Mengatur secret Cloudflare](#mengatur-secret-cloudflare)).
+3. Setelah masuk, coba menu Kasir, Barang, Stok, Alur Kas, Laporan, dan Cadangan.
+
+Password admin tidak ditulis di README ini dan tidak boleh dibagikan.
+
+## Teknologi
+
+- **Halaman statis** — HTML, CSS, dan JavaScript biasa di folder `public/`.
+- **Cloudflare Worker** — `server/worker.js`: melayani file statis, login, sesi, dan API `/api/state`.
+- **Cloudflare D1** — database SQL. Data toko disimpan sebagai satu dokumen JSON di tabel `app_state`.
+- **Service worker** — `public/sw.js`: cache tampilan agar aplikasi bisa dibuka offline dan dipasang sebagai PWA.
+- **Wrangler** — alat Cloudflare untuk menjalankan dan menerbitkan Worker.
 
 ## Struktur folder
 
 - `server/worker.js` — Worker: melayani file statis, login, sesi, dan API `/api/state`.
-- `public/` — file statis: `index.html`, `css/`, `js/`, `icons/`, `sw.js`, `manifest.webmanifest`.
+- `public/` — file statis:
+  - `index.html` — halaman utama.
+  - `css/style.css` — gaya tampilan.
+  - `js/app.js` — logika aplikasi dan semua halaman menu.
+  - `js/store.js` — penyimpanan data dan sinkronisasi dengan server.
+  - `js/barcode.js` — pembuatan dan pembacaan barcode.
+  - `icons/` — logo dan ikon aplikasi.
+  - `sw.js` — service worker (cache offline).
+  - `manifest.webmanifest` — data PWA.
 - `freebuff-site.json` — manifest deploy Cloudflare Sites (entrypoint, folder aset).
 - `wrangler.local.jsonc` — konfigurasi untuk uji lokal dengan Wrangler.
-- `tools/` — alat bantu gambar logo (tidak ikut ke git).
+- `LICENSE` — lisensi MIT.
+- `.gitignore` — daftar berkas yang tidak ikut ke git (termasuk `.dev.vars`).
+- `tools/`, `backups/`, `shots/` — alat bantu dan hasil uji lokal (tidak ikut ke git).
 
 ## Cara pasang (lokal)
 
@@ -125,6 +175,11 @@ Setelah secret diubah, semua sesi login lama otomatis tidak berlaku karena tanda
 ### Akun tamu
 
 Akun tamu untuk peninjau porto ada di kode (`server/worker.js`), yaitu username `tamu` dan password `awaytamu`. Akun ini sengaja publik dan hanya bisa membaca data: `PUT /api/state` ditolak dengan kode 403. Bagian ini tidak perlu diatur lewat secret.
+
+## Catatan penting
+
+- **Secret dan database untuk login admin.** Di Cloudflare, login admin membutuhkan secret `ADMIN_HASH`, `ADMIN_SALT`, `SESSION_SECRET`, dan database D1 dengan binding `DB`. Tanpa itu, halaman tampil tetapi login admin dan data tidak berjalan. Lihat bagian [Mengatur secret Cloudflare](#mengatur-secret-cloudflare) dan [Cara pasang di Cloudflare (produksi)](#cara-pasang-di-cloudflare-produksi).
+- **GitHub Pages belum aktif.** Repositori GitHub proyek ini masih private, dan paket GitHub saat ini tidak mendukung GitHub Pages untuk repositori private. GitHub Pages juga hanya bisa menyajikan file statis `public/`. Jika nanti Pages dipakai, halaman depan bisa tampil, tetapi login, sesi, dan data tidak akan berjalan karena butuh Cloudflare Worker dan D1.
 
 ## Lisensi
 
